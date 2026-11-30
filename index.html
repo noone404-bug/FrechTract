@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="FreshTrack">
+<title>FreshTrack</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #fdf6ec; --warm-bg: #fef9f3; --card: #ffffff;
+    --green: #3d7a4f; --green-dark: #2d5c3a; --green-light: #e8f5ec;
+    --yellow: #e6a817; --yellow-light: #fef3d6;
+    --red: #c0392b; --red-light: #fde8e5;
+    --text: #2c2418; --muted: #8a7e6f; --border: #f0e6d8;
+    --shadow: 0 4px 20px rgba(44, 36, 24, 0.06);
+    --shadow-lg: 0 8px 30px rgba(44, 36, 24, 0.1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Nunito', -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { background: var(--cream); display: flex; justify-content: center; min-height: 100vh; color: var(--text); }
+  .app { width: 100%; max-width: 430px; background: var(--warm-bg); min-height: 100vh; display: flex; flex-direction: column; position: relative; overflow: hidden; box-shadow: 0 0 60px rgba(44,36,24,.06); }
+  .screen { display: none; flex-direction: column; padding: 24px 20px 20px; flex: 1; animation: fade .28s ease; }
+  .screen.active { display: flex; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  header.top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; min-height: 34px; }
+  h1 { font-size: 25px; font-weight: 800; letter-spacing: -0.4px; color: var(--text); }
+  h2 { font-size: 14px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .7px; margin: 18px 0 10px; }
+  .logo { display: flex; align-items: center; gap: 9px; }
+  .logo-dot { width: 34px; height: 34px; border-radius: 11px; background: linear-gradient(135deg, var(--green), #5a9e6f); display: flex; align-items: center; justify-content: center; font-size: 18px; box-shadow: 0 4px 12px rgba(61,122,79,.3); }
+  .badge { background: var(--red); color: #fff; font-size: 11px; font-weight: 800; min-width: 20px; height: 20px; border-radius: 10px; display: flex; align-items: center; justify-content: center; padding: 0 6px; }
+  input[type=text], input[type=number], input[type=date], select { width: 100%; padding: 14px 16px; border: 1.5px solid var(--border); border-radius: 14px; font-size: 15px; background: var(--card); color: var(--text); transition: border-color .2s, box-shadow .2s; margin-bottom: 10px; outline: none; font-family: 'Nunito', sans-serif; }
+  input:focus, select:focus { border-color: var(--green); box-shadow: 0 0 0 4px rgba(61,122,79,.1); }
+  input::placeholder { color: #b0a594; }
+  .btn { background: linear-gradient(135deg, var(--green), #5a9e6f); color: #fff; border: none; padding: 15px; border-radius: 16px; font-size: 16px; font-weight: 800; cursor: pointer; width: 100%; letter-spacing: .2px; box-shadow: 0 6px 18px rgba(61,122,79,.25); transition: transform .15s, opacity .15s; font-family: 'Nunito', sans-serif; }
+  .btn:active { transform: scale(.98); opacity: .92; }
+  .btn.secondary { background: var(--card); color: var(--green-dark); border: 1.5px solid var(--border); box-shadow: none; }
+  .btn.danger { background: var(--red-light); color: var(--red); border: 1.5px solid #f5c6c0; box-shadow: none; }
+  .btn.small { width: auto; padding: 12px 20px; font-size: 14px; border-radius: 14px; box-shadow: 0 4px 12px rgba(61,122,79,.2); }
+  .link { background: none; border: none; color: var(--green-dark); font-weight: 800; cursor: pointer; font-size: 14px; padding: 6px 10px; border-radius: 10px; font-family: 'Nunito', sans-serif; }
+  .link:hover { background: var(--green-light); }
+  .back { background: var(--card); border: 1.5px solid var(--border); width: 38px; height: 38px; border-radius: 12px; font-size: 18px; cursor: pointer; color: var(--text); display: flex; align-items: center; justify-content: center; font-family: 'Nunito', sans-serif; }
+  .list { flex: 1; overflow-y: auto; margin: 0 -4px; padding: 0 4px; }
+  .item { background: var(--card); border: 1.5px solid var(--border); border-radius: 16px; padding: 14px 16px; margin-bottom: 10px; box-shadow: var(--shadow); animation: fade .25s ease; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: transform .15s, box-shadow .15s; }
+  .item:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+  .item .emoji { font-size: 28px; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; background: var(--cream); border-radius: 12px; flex-shrink: 0; }
+  .item .info { flex: 1; min-width: 0; }
+  .item .name { font-weight: 800; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item .meta { font-size: 12px; color: var(--muted); margin-top: 2px; font-weight: 600; }
+  .item .actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .icon-btn { width: 34px; height: 34px; border-radius: 10px; border: none; cursor: pointer; font-size: 15px; display: flex; align-items: center; justify-content: center; transition: background .15s; font-family: 'Nunito', sans-serif; }
+  .icon-btn.eat { background: var(--green-light); color: var(--green-dark); }
+  .icon-btn.eat:hover { background: #d4edda; }
+  .icon-btn.trash { background: var(--red-light); color: var(--red); }
+  .icon-btn.trash:hover { background: #f9d5d0; }
+  .fresh { border-left: 4px solid var(--green); }
+  .soon { border-left: 4px solid var(--yellow); background: #fffdf7; }
+  .passed { border-left: 4px solid var(--red); background: #fff8f7; }
+  .fresh .emoji { background: var(--green-light); }
+  .soon .emoji { background: var(--yellow-light); }
+  .passed .emoji { background: var(--red-light); }
+  .pill { font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 8px; text-transform: uppercase; letter-spacing: .4px; }
+  .pill.fresh-p { background: var(--green-light); color: var(--green-dark); }
+  .pill.soon-p { background: var(--yellow-light); color: #b8860b; }
+  .pill.passed-p { background: var(--red-light); color: var(--red); }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .chip { padding: 9px 14px; border-radius: 20px; border: 1.5px solid var(--border); background: var(--card); font-size: 13px; font-weight: 700; cursor: pointer; transition: all .15s; font-family: 'Nunito', sans-serif; color: var(--text); }
+  .chip.selected { background: var(--green); color: #fff; border-color: var(--green); }
+  .chip:hover:not(.selected) { border-color: var(--green); background: var(--green-light); }
+  .stats { display: flex; gap: 10px; margin-bottom: 16px; }
+  .stat { flex: 1; background: var(--card); border: 1.5px solid var(--border); border-radius: 14px; padding: 12px 8px; text-align: center; box-shadow: var(--shadow); transition: transform .15s, border-color .15s; }
+  .stat.clickable { cursor: pointer; }
+  .stat.clickable:hover { transform: translateY(-2px); border-color: var(--green); }
+  .stat .num { font-size: 20px; font-weight: 800; color: var(--green-dark); }
+  .stat .lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin-top: 2px; font-weight: 800; }
+  .stat.warn .num { color: var(--yellow); }
+  .stat.bad .num { color: var(--red); }
+  .fab { position: fixed; bottom: 24px; right: calc(50% - 215px + 20px); width: 58px; height: 58px; border-radius: 18px; background: linear-gradient(135deg, var(--green), #5a9e6f); color: #fff; border: none; font-size: 28px; cursor: pointer; box-shadow: 0 10px 24px rgba(61,122,79,.35); display: flex; align-items: center; justify-content: center; padding-bottom: 3px; transition: transform .15s; }
+  .fab:hover { transform: scale(1.06); }
+  .fab:active { transform: scale(.94); }
+  @media (max-width: 430px) { .fab { right: 20px; } }
+  .bottom { margin-top: auto; padding-top: 16px; display: flex; gap: 10px; flex-direction: column; }
+  .empty { text-align: center; color: var(--muted); padding: 50px 20px; font-size: 14px; line-height: 1.6; font-weight: 600; }
+  .empty .icon { font-size: 44px; display: block; margin-bottom: 12px; opacity: .6; }
+  .toggle-row { display: flex; gap: 6px; background: var(--card); border: 1.5px solid var(--border); border-radius: 14px; padding: 4px; margin-bottom: 16px; }
+  .toggle-btn { flex: 1; padding: 10px; border: none; border-radius: 11px; font-size: 13px; font-weight: 800; cursor: pointer; background: transparent; color: var(--muted); font-family: 'Nunito', sans-serif; transition: all .15s; }
+  .toggle-btn.active { background: var(--green); color: #fff; }
+  .cat-header { font-size: 13px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; margin: 18px 0 8px; display: flex; align-items: center; gap: 6px; }
+  .passed-list { flex: 1; overflow-y: auto; }
+  .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: var(--green-dark); color: #fff; padding: 14px 20px; border-radius: 14px; font-size: 14px; font-weight: 700; box-shadow: var(--shadow-lg); z-index: 100; display: none; animation: slideDown .3s ease; max-width: 380px; text-align: center; }
+  .toast.show { display: block; }
+  @keyframes slideDown { from { opacity: 0; transform: translate(-50%, -10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+  /* CENTER SUCCESS NOTIFICATION (semi-transparent overlay) */
+  .center-overlay {
+    position: fixed; inset: 0;
+    background: rgba(44, 36, 24, 0.18);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+    display: none; align-items: center; justify-content: center;
+    z-index: 200;
+  }
+  .center-overlay.show { display: flex; animation: fadeIn .2s ease; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .center-toast {
+    background: rgba(255, 255, 255, 0.82);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border: 1.5px solid rgba(255,255,255,0.6);
+    border-radius: 24px;
+    padding: 28px 38px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(44,36,24,.18);
+    animation: popIn .32s cubic-bezier(.2,.9,.3,1.25);
+    max-width: 280px;
+  }
+  @keyframes popIn { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: scale(1); } }
+  .center-toast .check { font-size: 46px; margin-bottom: 10px; display: block; }
+  .center-toast .msg { font-weight: 800; font-size: 17px; color: var(--text); }
+  .center-toast .sub { font-size: 13px; color: var(--muted); margin-top: 5px; font-weight: 700; }
+
+  /* DETAIL SCREEN */
+  .detail-hero { text-align: center; padding: 24px 0 16px; }
+  .detail-hero .big-emoji { font-size: 64px; display: block; margin-bottom: 10px; }
+  .detail-hero .big-name { font-size: 24px; font-weight: 800; }
+  .detail-card { background: var(--card); border: 1.5px solid var(--border); border-radius: 18px; padding: 18px; margin-bottom: 12px; box-shadow: var(--shadow); }
+  .detail-row { display: flex; justify-content: space-between; padding: 8px 0; font-size: 14px; color: var(--muted); font-weight: 600; }
+  .detail-row:not(:last-child) { border-bottom: 1px solid var(--border); }
+  .detail-row b { color: var(--text); font-weight: 800; }
+  .qty-stepper { display: flex; align-items: center; justify-content: center; gap: 18px; padding: 8px 0; }
+  .step-btn { width: 46px; height: 46px; border-radius: 14px; border: none; font-size: 22px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; font-family: 'Nunito', sans-serif; transition: transform .1s; }
+  .step-btn:active { transform: scale(.92); }
+  .step-btn.minus { background: var(--yellow-light); color: #b8860b; }
+  .step-btn.plus { background: var(--green-light); color: var(--green-dark); }
+  .qty-val { font-size: 26px; font-weight: 800; min-width: 90px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HOME -->
+  <div id="screen-home" class="screen active">
+    <header class="top">
+      <div class="logo"><div class="logo-dot">🧊</div><h1>FreshTrack</h1></div>
+      <div style="display:flex;align-items:center;gap:6px" id="alertBadge"></div>
+    </header>
+    <div class="stats" id="homeStats"></div>
+    <div class="toggle-row">
+      <button class="toggle-btn active" id="viewAll" onclick="setView('all')">All Items</button>
+      <button class="toggle-btn" id="viewCat" onclick="setView('cat')">By Category</button>
+    </div>
+    <div id="fridgeView" class="list"></div>
+    <button class="fab" onclick="openAdd()">+</button>
+    <div class="bottom" style="padding-top:10px">
+      <button class="btn secondary" onclick="showPassed()">⚠️ Passed Best Date</button>
+    </div>
+  </div>
+
+  <!-- ADD -->
+  <div id="screen-add" class="screen">
+    <header class="top">
+      <button class="back" onclick="showScreen('home')">←</button>
+      <h1 style="font-size:20px">Add Item</h1>
+      <div style="width:38px"></div>
+    </header>
+    <h2>Category</h2>
+    <div class="chip-row" id="catChips"></div>
+    <h2>Item</h2>
+    <input id="itemSearch" type="text" placeholder="Search or type item name…" oninput="filterSuggestions()" />
+    <div class="chip-row" id="suggestionChips"></div>
+    <h2>Quantity</h2>
+    <div style="display:flex;gap:10px">
+      <input id="itemQty" type="number" placeholder="0" style="flex:1" min="1" value="1" />
+      <select id="itemUnit" style="flex:1">
+        <option>pcs</option><option>g</option><option>kg</option><option>ml</option><option>L</option>
+        <option>pack</option><option>bunch</option><option>bag</option><option>box</option><option>can</option><option>bottle</option>
+      </select>
+    </div>
+    <h2>Date bought</h2>
+    <input id="itemBought" type="date" onchange="onBoughtChange()" />
+    <h2>Best before <span id="autoHint" style="font-size:11px;color:var(--green);text-transform:none;letter-spacing:0"></span></h2>
+    <input id="itemExpiry" type="date" />
+    <div class="bottom">
+      <button class="btn" onclick="saveItem()">Add to Fridge</button>
+    </div>
+  </div>
+
+  <!-- DETAIL -->
+  <div id="screen-detail" class="screen">
+    <header class="top">
+      <button class="back" onclick="showScreen('home')">←</button>
+      <h1 style="font-size:20px">Item Detail</h1>
+      <div style="width:38px"></div>
+    </header>
+    <div id="detailContent"></div>
+    <div class="bottom">
+      <button class="btn" onclick="applyQtyChange()">Save Quantity</button>
+      <button class="btn secondary" onclick="markAllEaten()">Mark All Eaten</button>
+      <button class="btn danger" onclick="deleteCurrent()">Delete Item</button>
+    </div>
+  </div>
+
+  <!-- USE SOON -->
+  <div id="screen-soon" class="screen">
+    <header class="top">
+      <button class="back" onclick="showScreen('home')">←</button>
+      <h1 style="font-size:20px">Use Soon</h1>
+      <div style="width:38px"></div>
+    </header>
+    <div id="soonList" class="list"></div>
+    <div class="bottom">
+      <button class="btn secondary" onclick="showScreen('home')">Back to Fridge</button>
+    </div>
+  </div>
+
+  <!-- PASSED -->
+  <div id="screen-passed" class="screen">
+    <header class="top">
+      <button class="back" onclick="showScreen('home')">←</button>
+      <h1 style="font-size:20px">Passed Best Date</h1>
+      <div style="width:38px"></div>
+    </header>
+    <div id="passedList" class="passed-list"></div>
+    <div class="bottom">
+      <button class="btn secondary" onclick="clearPassed()">Clear All</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- CENTER SUCCESS NOTIFICATION -->
+  <div class="center-overlay" id="centerOverlay">
+    <div class="center-toast">
+      <span class="check">✅</span>
+      <div class="msg" id="centerMsg">Added to Fridge!</div>
+      <div class="sub" id="centerSub"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const FOOD_DB = {
+  fruit: [
+    { name: 'Apple', emoji: '🍎', days: 30 }, { name: 'Banana', emoji: '🍌', days: 7 },
+    { name: 'Orange', emoji: '🍊', days: 14 }, { name: 'Grapes', emoji: '🍇', days: 7 },
+    { name: 'Strawberry', emoji: '🍓', days: 5 }, { name: 'Blueberry', emoji: '🫐', days: 10 },
+    { name: 'Raspberry', emoji: '🍓', days: 4 }, { name: 'Lemon', emoji: '🍋', days: 21 },
+    { name: 'Lime', emoji: '🍋‍🟩', days: 21 }, { name: 'Avocado', emoji: '🥑', days: 5 },
+    { name: 'Mango', emoji: '🥭', days: 7 }, { name: 'Pineapple', emoji: '🍍', days: 7 },
+    { name: 'Watermelon', emoji: '🍉', days: 7 }, { name: 'Peach', emoji: '🍑', days: 5 },
+    { name: 'Pear', emoji: '🍐', days: 14 }, { name: 'Kiwi', emoji: '🥝', days: 14 },
+    { name: 'Cherry', emoji: '🍒', days: 5 }, { name: 'Plum', emoji: '🍑', days: 7 },
+    { name: 'Melon', emoji: '🍈', days: 7 }, { name: 'Coconut', emoji: '🥥', days: 14 }
+  ],
+  vegetable: [
+    { name: 'Broccoli', emoji: '🥦', days: 7 }, { name: 'Carrot', emoji: '🥕', days: 21 },
+    { name: 'Tomato', emoji: '🍅', days: 7 }, { name: 'Lettuce', emoji: '🥬', days: 7 },
+    { name: 'Spinach', emoji: '🥬', days: 5 }, { name: 'Cucumber', emoji: '🥒', days: 7 },
+    { name: 'Potato', emoji: '🥔', days: 30 }, { name: 'Onion', emoji: '🧅', days: 30 },
+    { name: 'Garlic', emoji: '🧄', days: 60 }, { name: 'Bell Pepper', emoji: '🫑', days: 10 },
+    { name: 'Chili', emoji: '🌶️', days: 10 }, { name: 'Corn', emoji: '🌽', days: 5 },
+    { name: 'Mushroom', emoji: '🍄', days: 7 }, { name: 'Eggplant', emoji: '🍆', days: 7 },
+    { name: 'Zucchini', emoji: '🥒', days: 7 }, { name: 'Pumpkin', emoji: '🎃', days: 30 },
+    { name: 'Cabbage', emoji: '🥬', days: 14 }, { name: 'Cauliflower', emoji: '🥦', days: 7 },
+    { name: 'Asparagus', emoji: '🌿', days: 5 }, { name: 'Celery', emoji: '🌿', days: 14 }
+  ],
+  dairy: [
+    { name: 'Milk', emoji: '🥛', days: 7 }, { name: 'Cheese', emoji: '🧀', days: 21 },
+    { name: 'Yogurt', emoji: '🥛', days: 14 }, { name: 'Butter', emoji: '🧈', days: 30 },
+    { name: 'Eggs', emoji: '🥚', days: 21 }, { name: 'Cream', emoji: '🥛', days: 7 }
+  ],
+  meat: [
+    { name: 'Chicken', emoji: '🍗', days: 2 }, { name: 'Beef', emoji: '🥩', days: 3 },
+    { name: 'Pork', emoji: '🥩', days: 3 }, { name: 'Fish', emoji: '🐟', days: 2 },
+    { name: 'Shrimp', emoji: '🦐', days: 2 }, { name: 'Bacon', emoji: '🥓', days: 7 }
+  ],
+  frozen: [
+    { name: 'Frozen Peas', emoji: '🧊', days: 180 }, { name: 'Ice Cream', emoji: '🍦', days: 60 },
+    { name: 'Frozen Berries', emoji: '🫐', days: 180 }, { name: 'Frozen Pizza', emoji: '🍕', days: 90 }
+  ],
+  pantry: [
+    { name: 'Bread', emoji: '🍞', days: 7 }, { name: 'Rice', emoji: '🍚', days: 365 },
+    { name: 'Pasta', emoji: '🍝', days: 365 }, { name: 'Canned Food', emoji: '🥫', days: 365 },
+    { name: 'Cereal', emoji: '🥣', days: 180 }, { name: 'Coffee', emoji: '☕', days: 90 },
+    { name: 'Tea', emoji: '🍵', days: 180 }
+  ]
+};
+
+const CAT_LABELS = {
+  fruit: { emoji: '🍎', label: 'Fruit' }, vegetable: { emoji: '🥬', label: 'Vegetables' },
+  dairy: { emoji: '🥛', label: 'Dairy' }, meat: { emoji: '🍖', label: 'Meat' },
+  frozen: { emoji: '🧊', label: 'Frozen' }, pantry: { emoji: '🥫', label: 'Pantry' }
+};
+
+let items = [], passedItems = [], currentCat = 'fruit', currentView = 'all', selectedSuggestion = null;
+let currentDetailId = null;
+let detailQty = 1;
+
+function save() {
+  localStorage.setItem('freshtrack_items', JSON.stringify(items));
+  localStorage.setItem('freshtrack_passed', JSON.stringify(passedItems));
+}
+function load() {
+  try {
+    items = JSON.parse(localStorage.getItem('freshtrack_items')) || [];
+    passedItems = JSON.parse(localStorage.getItem('freshtrack_passed')) || [];
+  } catch(e) { items = []; passedItems = []; }
+}
+function todayStr() { return new Date().toISOString().slice(0,10); }
+function daysLeft(expiry) {
+  const now = new Date(todayStr());
+  const exp = new Date(expiry);
+  return Math.ceil((exp - now) / (1000*60*60*24));
+}
+function freshness(expiry) {
+  const d = daysLeft(expiry);
+  if (d < 0) return 'passed';
+  if (d <= 3) return 'soon';
+  return 'fresh';
+}
+function statusPill(expiry) {
+  const d = daysLeft(expiry);
+  if (d < 0) return `<span class="pill passed-p">Passed ${Math.abs(d)}d</span>`;
+  if (d === 0) return `<span class="pill soon-p">Today!</span>`;
+  if (d <= 3) return `<span class="pill soon-p">${d}d left</span>`;
+  return `<span class="pill fresh-p">${d}d left</span>`;
+}
+function findShelfLife(name) {
+  for (const cat in FOOD_DB) {
+    const f = FOOD_DB[cat].find(x => x.name.toLowerCase() === name.toLowerCase());
+    if (f) return f;
+  }
+  return null;
+}
+function formatDate(iso) {
+  const d = new Date(iso);
+  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}
+
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  if (name === 'home') renderHome();
+  if (name === 'add') renderAddScreen();
+  if (name === 'detail') renderDetail();
+  if (name === 'soon') renderSoon();
+  if (name === 'passed') renderPassed();
+}
+
+function checkExpired() {
+  const stillGood = [];
+  items.forEach(it => {
+    if (daysLeft(it.expiry) < 0) { passedItems.push(it); }
+    else { stillGood.push(it); }
+  });
+  if (stillGood.length !== items.length) { items = stillGood; save(); }
+}
+
+function setView(v) {
+  currentView = v;
+  document.getElementById('viewAll').classList.toggle('active', v === 'all');
+  document.getElementById('viewCat').classList.toggle('active', v === 'cat');
+  renderHome();
+}
+
+function renderHome() {
+  checkExpired();
+  const soon = items.filter(i => { const d = daysLeft(i.expiry); return d >= 0 && d <= 3; }).length;
+  document.getElementById('homeStats').innerHTML = `
+    <div class="stat"><div class="num">${items.length}</div><div class="lbl">In Fridge</div></div>
+    <div class="stat warn clickable" onclick="showSoon()" title="View items to use soon"><div class="num">${soon}</div><div class="lbl">Use Soon</div></div>
+    <div class="stat bad clickable" onclick="showPassed()" title="View passed items"><div class="num">${passedItems.length}</div><div class="lbl">Passed</div></div>`;
+  const badgeEl = document.getElementById('alertBadge');
+  const needAttention = soon + passedItems.length;
+  badgeEl.innerHTML = needAttention > 0 ? `<span class="badge">${needAttention}</span>` : '';
+
+  const view = document.getElementById('fridgeView');
+  if (items.length === 0) {
+    view.innerHTML = '<div class="empty"><span class="icon">🧺</span>Your fridge is empty.<br>Tap + to add groceries.</div>';
+    return;
+  }
+  if (currentView === 'all') {
+    const sorted = [...items].sort((a,b) => new Date(a.expiry) - new Date(b.expiry));
+    view.innerHTML = sorted.map(it => itemCard(it)).join('');
+  } else {
+    let html = '';
+    Object.keys(CAT_LABELS).forEach(cat => {
+      const catItems = items.filter(i => i.category === cat).sort((a,b) => new Date(a.expiry) - new Date(b.expiry));
+      if (catItems.length === 0) return;
+      html += `<div class="cat-header">${CAT_LABELS[cat].emoji} ${CAT_LABELS[cat].label} · ${catItems.length}</div>`;
+      html += catItems.map(it => itemCard(it)).join('');
+    });
+    view.innerHTML = html;
+  }
+}
+
+function itemCard(it) {
+  const f = freshness(it.expiry);
+  const boughtLabel = it.bought ? ` · bought ${formatDate(it.bought)}` : '';
+  return `<div class="item ${f}" onclick="openDetail(${it.id})">
+    <div class="emoji">${it.emoji}</div>
+    <div class="info">
+      <div class="name">${it.name}</div>
+      <div class="meta">${it.qty} ${it.unit} · ${statusPill(it.expiry)}${boughtLabel}</div>
+    </div>
+    <div class="actions">
+      <button class="icon-btn eat" onclick="event.stopPropagation(); eatItem(${it.id})" title="Mark eaten">✅</button>
+      <button class="icon-btn trash" onclick="event.stopPropagation(); deleteItem(${it.id})" title="Delete">🗑️</button>
+    </div>
+  </div>`;
+}
+
+/* ---- EAT / DELETE ---- */
+function eatItem(id) {
+  const it = items.find(i => i.id === id);
+  if (!it) return;
+  if (it.qty > 1) {
+    const newQty = prompt(`How many ${it.unit} of ${it.name} did you eat? (${it.qty} ${it.unit} left)`, '1');
+    const n = parseInt(newQty);
+    if (isNaN(n) || n <= 0) return;
+    it.qty -= n;
+    if (it.qty <= 0) items = items.filter(i => i.id !== id);
+    showToast(`Ate ${n} ${it.unit} of ${it.name}. ${it.qty > 0 ? it.qty + ' left.' : 'All gone!'}`);
+  } else {
+    items = items.filter(i => i.id !== id);
+    showToast(`Finished ${it.name}! 🎉`);
+  }
+  save();
+  renderHome();
+}
+function deleteItem(id) {
+  if (!confirm('Delete this item?')) return;
+  items = items.filter(i => i.id !== id);
+  save();
+  renderHome();
+}
+
+/* ---- DETAIL ---- */
+function openDetail(id) {
+  currentDetailId = id;
+  const it = items.find(i => i.id === id);
+  if (!it) return;
+  detailQty = it.qty;
+  showScreen('detail');
+}
+function renderDetail() {
+  const it = items.find(i => i.id === currentDetailId);
+  if (!it) { showScreen('home'); return; }
+  document.getElementById('detailContent').innerHTML = `
+    <div class="detail-hero">
+      <span class="big-emoji">${it.emoji}</span>
+      <div class="big-name">${it.name}</div>
+      <div style="margin-top:6px">${statusPill(it.expiry)}</div>
+    </div>
+    <div class="detail-card">
+      <div class="detail-row"><span>Category</span><b>${CAT_LABELS[it.category].emoji} ${CAT_LABELS[it.category].label}</b></div>
+      <div class="detail-row"><span>Date bought</span><b>${it.bought ? formatDate(it.bought) : '—'}</b></div>
+      <div class="detail-row"><span>Best before</span><b>${formatDate(it.expiry)}</b></div>
+      <div class="detail-row"><span>Days left</span><b>${daysLeft(it.expiry)} day${daysLeft(it.expiry)===1?'':'s'}</b></div>
+    </div>
+    <h2>Remaining quantity</h2>
+    <div class="detail-card">
+      <div class="qty-stepper">
+        <button class="step-btn minus" onclick="adjustQty(-1)">−</button>
+        <div class="qty-val" id="qtyDisplay">${detailQty} ${it.unit}</div>
+        <button class="step-btn plus" onclick="adjustQty(1)">+</button>
+      </div>
+      <div style="text-align:center;font-size:12px;color:var(--muted);font-weight:600;margin-top:6px">Originally ${it.qty} ${it.unit}</div>
+    </div>
+  `;
+}
+function adjustQty(delta) {
+  const it = items.find(i => i.id === currentDetailId);
+  if (!it) return;
+  detailQty = Math.max(0, detailQty + delta);
+  document.getElementById('qtyDisplay').textContent = `${detailQty} ${it.unit}`;
+}
+function applyQtyChange() {
+  const it = items.find(i => i.id === currentDetailId);
+  if (!it) return;
+  if (detailQty <= 0) {
+    items = items.filter(i => i.id !== currentDetailId);
+    showToast(`${it.name} finished! 🎉`);
+  } else if (detailQty < it.qty) {
+    const ate = it.qty - detailQty;
+    it.qty = detailQty;
+    showToast(`Ate ${ate} ${it.unit} of ${it.name}. ${detailQty} left.`);
+  }
+  save();
+  showScreen('home');
+}
+function markAllEaten() {
+  const it = items.find(i => i.id === currentDetailId);
+  if (!it) return;
+  if (!confirm(`Mark all ${it.name} as eaten?`)) return;
+  items = items.filter(i => i.id !== currentDetailId);
+  showToast(`Finished ${it.name}! 🎉`);
+  save();
+  showScreen('home');
+}
+function deleteCurrent() {
+  if (!confirm('Delete this item?')) return;
+  items = items.filter(i => i.id !== currentDetailId);
+  save();
+  showScreen('home');
+}
+
+/* ---- ADD ---- */
+function openAdd() {
+  currentCat = 'fruit';
+  selectedSuggestion = null;
+  document.getElementById('itemSearch').value = '';
+  document.getElementById('itemQty').value = '1';
+  document.getElementById('itemBought').value = todayStr();
+  document.getElementById('itemExpiry').value = todayStr();
+  document.getElementById('autoHint').textContent = '';
+  showScreen('add');
+}
+function renderAddScreen() {
+  const chips = document.getElementById('catChips');
+  chips.innerHTML = Object.keys(CAT_LABELS).map(c =>
+    `<button class="chip ${c === currentCat ? 'selected' : ''}" onclick="selectCat('${c}')">${CAT_LABELS[c].emoji} ${CAT_LABELS[c].label}</button>`
+  ).join('');
+  renderSuggestions();
+}
+function selectCat(c) { currentCat = c; selectedSuggestion = null; renderAddScreen(); }
+function renderSuggestions() {
+  const search = document.getElementById('itemSearch').value.toLowerCase().trim();
+  const list = FOOD_DB[currentCat] || [];
+  const filtered = search ? list.filter(f => f.name.toLowerCase().includes(search)) : list;
+  const chips = document.getElementById('suggestionChips');
+  chips.innerHTML = filtered.map(f =>
+    `<button class="chip ${selectedSuggestion && selectedSuggestion.name === f.name ? 'selected' : ''}" onclick='pickSuggestion(${JSON.stringify(f).replace(/'/g, "&#39;")})'>${f.emoji} ${f.name}</button>`
+  ).join('') || '<div style="font-size:13px;color:var(--muted);padding:8px">No matches — type your own below.</div>';
+}
+function filterSuggestions() { selectedSuggestion = null; renderSuggestions(); }
+function pickSuggestion(f) {
+  selectedSuggestion = f;
+  document.getElementById('itemSearch').value = f.name;
+  recalcExpiry();
+  renderSuggestions();
+}
+function onBoughtChange() { recalcExpiry(); }
+function recalcExpiry() {
+  const name = document.getElementById('itemSearch').value.trim();
+  const bought = document.getElementById('itemBought').value || todayStr();
+  let shelf = null;
+  if (selectedSuggestion && selectedSuggestion.name.toLowerCase() === name.toLowerCase()) {
+    shelf = selectedSuggestion.days;
+  } else {
+    const found = findShelfLife(name);
+    if (found) shelf = found.days;
+  }
+  if (shelf !== null) {
+    const d = new Date(bought);
+    d.setDate(d.getDate() + shelf);
+    document.getElementById('itemExpiry').value = d.toISOString().slice(0,10);
+    document.getElementById('autoHint').textContent = `(auto: +${shelf} days)`;
+  }
+}
+function saveItem() {
+  const nameInput = document.getElementById('itemSearch').value.trim();
+  const qty = parseInt(document.getElementById('itemQty').value) || 1;
+  const unit = document.getElementById('itemUnit').value;
+  const boughtEl = document.getElementById('itemBought');
+  const expiryEl = document.getElementById('itemExpiry');
+
+  if (!boughtEl.value) boughtEl.value = todayStr();
+  if (!expiryEl.value) expiryEl.value = todayStr();
+  if (!nameInput) { alert('Enter an item name.'); return; }
+
+  let emoji = '🍽️';
+  if (selectedSuggestion && selectedSuggestion.name.toLowerCase() === nameInput.toLowerCase()) {
+    emoji = selectedSuggestion.emoji;
+  } else {
+    const found = (FOOD_DB[currentCat] || []).find(f => f.name.toLowerCase() === nameInput.toLowerCase());
+    if (found) emoji = found.emoji;
+  }
+
+  items.push({
+    id: Date.now(),
+    name: nameInput,
+    emoji,
+    category: currentCat,
+    qty,
+    unit,
+    bought: boughtEl.value,
+    expiry: expiryEl.value,
+    added: todayStr()
+  });
+  save();
+  showScreen('home');
+  // show center success popup (semi-transparent overlay)
+  showCenterToast('Added to Fridge!', `${nameInput} · ${qty} ${unit}`);
+}
+
+/* ---- USE SOON ---- */
+function showSoon() {
+  checkExpired();
+  renderSoon();
+  showScreen('soon');
+}
+function renderSoon() {
+  const list = document.getElementById('soonList');
+  const soonItems = items
+    .filter(i => { const d = daysLeft(i.expiry); return d >= 0 && d <= 3; })
+    .sort((a,b) => new Date(a.expiry) - new Date(b.expiry));
+  if (soonItems.length === 0) {
+    list.innerHTML = '<div class="empty"><span class="icon">🌿</span>Nothing needs eating soon.<br>Your fridge is in great shape!</div>';
+    return;
+  }
+  list.innerHTML = soonItems.map(it => itemCard(it)).join('');
+}
+
+/* ---- PASSED ---- */
+function showPassed() { checkExpired(); renderPassed(); showScreen('passed'); }
+function renderPassed() {
+  const list = document.getElementById('passedList');
+  if (passedItems.length === 0) {
+    list.innerHTML = '<div class="empty"><span class="icon">✨</span>Nothing has passed yet.<br>Your fridge is fresh!</div>';
+    return;
+  }
+  list.innerHTML = passedItems.map(it =>
+    `<div class="item passed">
+      <div class="emoji">${it.emoji}</div>
+      <div class="info">
+        <div class="name">${it.name}</div>
+        <div class="meta">${it.qty} ${it.unit} · passed ${Math.abs(daysLeft(it.expiry))}d ago${it.bought ? ' · bought ' + formatDate(it.bought) : ''}</div>
+      </div>
+      <div class="actions">
+        <button class="icon-btn trash" onclick="deletePassed(${it.id})">🗑️</button>
+      </div>
+    </div>`
+  ).join('');
+}
+function deletePassed(id) {
+  passedItems = passedItems.filter(i => i.id !== id);
+  save();
+  renderPassed();
+  renderHome();
+}
+function clearPassed() {
+  if (!confirm('Clear all passed items?')) return;
+  passedItems = [];
+  save();
+  renderPassed();
+  renderHome();
+}
+
+/* ---- TOASTS ---- */
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+let centerTimer;
+function showCenterToast(msg, sub) {
+  document.getElementById('centerMsg').textContent = msg;
+  document.getElementById('centerSub').textContent = sub || '';
+  document.getElementById('centerOverlay').classList.add('show');
+  clearTimeout(centerTimer);
+  centerTimer = setTimeout(() => {
+    document.getElementById('centerOverlay').classList.remove('show');
+  }, 1400);
+}
+
+load();
+renderHome();
+</script>
+</body>
+</html>
